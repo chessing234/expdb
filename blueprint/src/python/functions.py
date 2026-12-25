@@ -94,6 +94,8 @@ class Interval:
 
     # Returns the midpoint of the interval
     def midpoint(self):
+        if isinstance(self.x0, int) and isinstance(self.x1, int):
+            return frac(self.x0 + self.x1, 2)
         return (self.x0 + self.x1) / 2
 
     # Returns true if the interval contains the point x
@@ -193,7 +195,12 @@ class Affine:
     def intersection(self, other):
         if self.m == other.m:
             return None
-        inter = (other.c - self.c) / (self.m - other.m)
+        numerator = other.c - self.c
+        denominator = self.m - other.m
+        if isinstance(numerator, int) and isinstance(denominator, int):
+            inter = frac(numerator, denominator)
+        else:
+            inter = numerator / denominator
         if self.domain.contains(inter) and other.domain.contains(inter):
             return inter
         return None

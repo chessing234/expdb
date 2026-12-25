@@ -2,6 +2,20 @@ from functions import Affine, Interval
 from fractions import Fraction as F
 
 def run_regressions():
+    # A float rounds the intersection onto the excluded lower endpoint.
+    start = 2**53
+    narrow = Interval(start, start + 1, False, False)
+    rising = Affine(2, -2 * start, narrow)
+    flat = Affine(0, 1, narrow)
+    half = F(2 * start + 1, 2)
+    assert narrow.midpoint() == half
+    assert rising.intersection(flat) == half
+    for method, choose in ((rising.min_with, min), (rising.max_with, max)):
+        envelope = method([flat], narrow)
+        for offset in (F(1, 4), F(1, 2), F(3, 4)):
+            x = start + offset
+            assert [p.at(x) for p in envelope if p.domain.contains(x)] == [choose(2 * offset, 1)]
+
     f = Affine(1, 0, Interval(0, 4, True, True))
     g = Affine(-1, 4, Interval(1, 3, False, True))
     originals = [v.domain.deep_copy() for v in (f, g)]
